@@ -1,42 +1,78 @@
 # RAMpage
 
-> Hunt the lag. Save your PC.
+Hey! This is **RAMpage** — a Windows Task Manager I'm building in C++17 just for fun and to learn how Windows works under the hood. Later on it's going to turn running apps into little pixel-art monsters in a cool retro-futuristic safari (with dark carbon backgrounds, acid green branding, and electric cyan stats), so instead of boring lists you get to watch your PC like a mini game.
 
-## What's this project about?
+## Where it's at right now
 
-So I was using Windows Task Manager and thought, why does it have to be so boring? It's literally just a bunch of numbers and apps in a list. So I decided to make my own version, but as a safari shooting game!
+Right now it's **Phase 1** — just the console version so I can make sure the real process data works before adding graphics.
 
-The idea is to drive a jeep through a jungle where all the running processes on your computer are monsters. The more RAM or CPU a process uses, the bigger the monster will be. Instead of clicking "End Task", you can just shoot it!
+It already:
+- reads real running Windows processes, RAM, and CPU usage
+- caches app info and updates in the background without freezing
+- sorts apps into 4 safety levels (`Critical`, `Protected`, `Uncertain`, `Normal`) so nothing important gets messed with
+- keeps process killing **turned off** in the normal demo (safety first!)
+- has its own tests so I know the math and safety checks actually work
 
-## Things I want to add
+No Raylib, ImGui, or sounds yet — that comes next!
 
-- A safari jeep that you can drive around.
-- Monsters representing actual running processes.
-- Different monster sizes based on CPU and RAM usage.
-- A search bar to find specific monsters.
-- A safe mode so you don't accidentally kill something important and crash Windows.
-- A nitro boost button to clear unnecessary temporary files.
-- Live CPU and RAM stats.
-- Cool sound effects and animations because why not?
+## How to build & run it (Windows)
 
-## What am I working on right now?
+### Using MSYS2 + Ninja (this is what worked for me!)
 
-I'm currently researching different libraries and game engines to figure out how I'm actually going to build this.
+1. Install **MSYS2**:
+   ```powershell
+   winget install MSYS2.MSYS2
+   ```
+2. Open **MSYS2 UCRT64** from the Start Menu and grab GCC, CMake, and Ninja:
+   ```bash
+   pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+   ```
+3. In PowerShell, tell it to use MSYS2 first (so it doesn't accidentally grab an old MinGW):
+   ```powershell
+   $env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
+   g++ --version   # make sure it's NOT 6.3.0!
+   ```
+4. Build, test, and run:
+   ```powershell
+   Remove-Item -Recurse -Force build -ErrorAction SilentlyContinue
+   cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+   cmake --build build
+   ctest --test-dir build --output-on-failure
+   .\build\RAMpage.exe --once
+   ```
 
-I'm looking into:
+If you want a **Release** build too:
+```powershell
+cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build-release
+.\build-release\RAMpage.exe --once
+```
 
-- Libraries that can access running Windows processes.
-- Ways to get live CPU and RAM usage.
-- Different game engines and graphics libraries.
-- How to safely stop processes.
-- How to connect the game with actual Windows system functions.
+### Using Visual Studio 2022 (if you have it)
 
-I haven't decided on the tech stack yet because I want to explore my options before starting.
+Make sure **Desktop development with C++** is checked in the installer, then:
+```powershell
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Debug
+ctest --test-dir build -C Debug --output-on-failure
+.\build\Debug\RAMpage.exe --once
+```
 
-## Why am I making this?
+### Flags you can pass
 
-Mostly because I thought it would be fun! I also want to learn how games work and how programs interact with Windows. I've never made anything like this before, so let's see how it goes.
+```powershell
+.\build\RAMpage.exe                           # live view (type q + Enter or Ctrl+C to quit)
+.\build\RAMpage.exe --once                    # grab one snapshot and exit
+.\build\RAMpage.exe --samples 3 --interval 500
+.\build\RAMpage.exe --help
+```
 
-Hopefully, I don't end up crashing my own PC while making it lol.
+## Stuff that tripped me up (so you don't get stuck too!)
 
-**Still in the very early stages of development!**
+- **`'nmake' '-?' failed` / `CMAKE_CXX_COMPILER not set`:** CMake couldn't find Visual Studio and tried using NMake instead. Delete `build/` and use the MSYS2 + Ninja commands above (or install Visual Studio Build Tools).
+- **`fatal error: optional: No such file or directory`:** Your compiler is way too old for C++17 (my old MinGW was GCC 6.3.0 from 2016!). Install MSYS2 UCRT64 GCC or Visual Studio 2022.
+- **`g++ --version` still says `6.3.0`:** PowerShell is still seeing your old MinGW folder first. Run `$env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"` in PowerShell, or move `C:\msys64\ucrt64\bin` above the old MinGW folder in Windows Environment Variables.
+
+## Note
+
+This is my personal learning & open-source project. If you spot something cool to improve or find a bug, feel free to say hi!
