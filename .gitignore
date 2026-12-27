@@ -1,2 +1,53 @@
+# Build output
+build/
+out/
+bin/
+lib/
+CMakeBuild/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+install_manifest.txt
+compile_commands.json
+Testing/
+
+# Visual Studio / MSVC
+.vs/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.idb
+*.tlog
+*.log
+*.ipch
+*.aps
+*.ncb
+*.opensdf
+*.sdf
+*.cachefile
+*.VC.VC.opendb
+
+# Editor settings (local)
+.vscode/settings.json
+.vscode/launch.json
+.idea/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Crash dumps and temporary artifacts
+*.dmp
+*.tmp
+*.bak
 .boycot
-.vscode
